@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/docksentry.dir/link.d CMakeFiles/docksentry.dir/src/main.cpp.o -o docksentry

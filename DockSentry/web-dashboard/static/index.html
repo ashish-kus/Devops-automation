@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>DockSentry Dashboard</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        padding: 1rem;
+        background: #f7fafc;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .score {
+        font-weight: bold;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .good {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .warn {
+        background: #fff7ed;
+        color: #92400e;
+      }
+      .bad {
+        background: #fee2e2;
+        color: #7f1d1d;
+      }
+      .small {
+        color: #6b7280;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>DockSentry Dashboard</h1>
+    <div id="last">Loading report…</div>
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>Container</th>
+          <th>Image</th>
+          <th>Issues</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script>
+      async function load() {
+        try {
+          let res = await fetch("/api/report");
+          if (!res.ok) throw new Error("Failed to fetch");
+          let data = await res.json();
+          const tbody = document.querySelector("#tbl tbody");
+          tbody.innerHTML = "";
+          if (!Array.isArray(data) || data.length === 0) {
+            document.getElementById("last").innerText =
+              "No running containers detected.";
+            return;
+          }
+          document.getElementById("last").innerHTML =
+            `<div class="small">Containers scanned: ${data.length}</div>`;
+          data.forEach((item) => {
+            const tr = document.createElement("tr");
+            const issues = [];
+            if (item.privileged) issues.push("privileged");
+            if (item.runs_as_root) issues.push("runs_as_root");
+            if (item.docker_sock_mounted) issues.push("docker_sock");
+            if (item.uses_latest_tag) issues.push("uses_latest_tag");
+
+            let cls = "good";
+            if (item.score < 60) cls = "bad";
+            else if (item.score < 80) cls = "warn";
+
+            tr.innerHTML = `
+          <td><strong>${item.name || item.container_id}</strong><div class="small">${item.container_id}</div></td>
+          <td>${item.image || ""}</td>
+          <td>${issues.length ? issues.join(", ") : '<span class="small">none</span>'}</td>
+          <td><span class="score ${cls}">${item.score}</span></td>
+        `;
+            tbody.appendChild(tr);
+          });
+        } catch (e) {
+          console.error(e);
+          document.getElementById("last").innerText =
+            "Error loading report: " + e.message;
+        }
+      }
+
+      load();
+      // poll every 10s
+      setInterval(load, 10000);
+    </script>
+  </body>
+</html>

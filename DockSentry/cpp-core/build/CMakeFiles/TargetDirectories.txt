@@ -1,0 +1,3 @@
+/home/ashishk/Work/Repo/DockSentry/cpp-core/build/CMakeFiles/docksentry.dir
+/home/ashishk/Work/Repo/DockSentry/cpp-core/build/CMakeFiles/edit_cache.dir
+/home/ashishk/Work/Repo/DockSentry/cpp-core/build/CMakeFiles/rebuild_cache.dir
